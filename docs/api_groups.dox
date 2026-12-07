@@ -34,6 +34,6 @@
  * @defgroup julia_binding Julia Binding
  * @brief User-facing Julia wrapper reference.
  *
- * This group documents the exported \c NLOLib module surface, centered on
+ * This group documents the exported \c NonlinearOptics module surface, centered on
  * \c propagate.
  */

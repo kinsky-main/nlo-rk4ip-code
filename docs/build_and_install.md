@@ -187,4 +187,4 @@ Docs notes:
   at runtime and the environment switches that change it
 - [Python Binding Guide](../python/docs/guide.md)
 - [MATLAB Binding Guide](../matlab/docs/binding_guide.md)
-- [Julia Binding Guide](../julia/docs/guide.md)
+- [Julia Binding Guide](../julia/docs/src/guide.md)
