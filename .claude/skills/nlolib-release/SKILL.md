@@ -9,16 +9,23 @@ description: Release nlolib's bindings (Python wheels on PyPI, the MATLAB toolbo
 `matlab/docs/development.md`, `julia/docs/release.md`). Read the guide for the binding you are
 releasing. This skill adds the order of work and the mistakes that have already happened.
 
-Nothing is published from this repository. Each binding is released from its own repository by
-pushing a **bare version tag** (no `v`) there. **Pushing a tag publishes, and a PyPI version can
-never be reused**, so confirm the version and the commit with the user before pushing any tag. The
-user sometimes pushes tags themselves: ask.
+Nothing is published from this repository. Each binding is released from its own repository:
+
+- **Python and MATLAB:** by pushing a **bare version tag** (no `v`) there. **Pushing a tag
+  publishes, and a PyPI version can never be reused**, so confirm the version and the commit with
+  the user before pushing any tag. The user sometimes pushes tags themselves: ask.
+- **Julia (`NonlinearOptics`, repository `NLOLib.jl`):** by merging a version change to `main`.
+  `Register.yml` asks Registrator to register it and TagBot tags it afterwards. **Never push a
+  Julia tag or comment `@JuliaRegistrator` by hand.** A registered version can never be reused
+  either, so confirm the version with the user before merging. The package has no binaries of its
+  own: the library is `nlolib_jll`, which Yggdrasil builds from a tagged core release.
 
 ## 1. Before choosing a version
 
 - Look up what each registry already has, yanked and deleted versions included: PyPI, the GitHub
-  releases of `nlolib-matlab` (File Exchange follows them), and the Julia registry. The new version
-  must be higher than anything ever published there.
+  releases of `nlolib-matlab` (File Exchange follows them), and the Julia General registry
+  (`NonlinearOptics` and `nlolib_jll`). The new version must be higher than anything ever
+  published there.
 - The bindings are versioned independently and do not match. MATLAB stays on its existing line
   (1.20.x at the time of writing) because File Exchange shows the highest version as the latest;
   do not reset it to match the others.
@@ -44,16 +51,30 @@ Work inside the submodule; it is its own repository.
 4. Open a pull request and wait for the binding's CI, which tests against the pinned core. Check
    it with `gh run list --repo kinsky-main/<binding-repo> --limit 5`; do not tag on a red or
    unfinished run.
-5. Merge, then tag the merge commit with the bare version and push the tag (after the user's
-   confirmation).
+5. Python and MATLAB: merge, then tag the merge commit with the bare version and push the tag
+   (after the user's confirmation). Julia: merging is the release; push no tag.
+
+Julia needs two more things before step 4, because its library comes from Yggdrasil:
+
+- If the release needs a newer core, the core must have a `v<version>` tag, and the Yggdrasil
+  recipe (`N/nlolib/build_tarballs.jl` in `JuliaPackaging/Yggdrasil`) must be updated to it and
+  merged, so that `nlolib_jll` has a build of that core in General.
+- Move the `nlolib_jll` compat bound in `Project.toml` to that JLL version, and add the
+  `## <version>` entry to `CHANGELOG.md`; it becomes the release notes.
+
+`Register.yml` fails with "nlolib_jll has no known versions" while `nlolib_jll` is not yet in
+General. That is the Yggdrasil pull request still waiting, not a fault in the package.
 
 Build and test on andriy-pc when the laptop is busy; it has more cores and MATLAB R2025b.
 
-## 4. After the tag
+## 4. After the tag or merge
 
-- Watch the release workflow (`release-pypi.yml`, `release-mltbx.yml`, `release-julia.yml`) to
-  the end: `gh run watch --repo kinsky-main/<binding-repo>`. Check the publish step actually ran;
-  it has been skipped before while the build steps passed.
+- Python and MATLAB: watch the release workflow (`release-pypi.yml`, `release-mltbx.yml`) to the
+  end: `gh run watch --repo kinsky-main/<binding-repo>`. Check the publish step actually ran; it
+  has been skipped before while the build steps passed.
+- Julia: check `Register.yml` on the merge commit, then the pull request Registrator opens on
+  `JuliaRegistries/General` (a new package waits three days; any comment without `[noblock]`
+  stops the auto-merge). TagBot creates the `v<version>` tag and the GitHub release once it merges.
 - Confirm the new version is visible on the registry and installs in a scratch environment, and
   that one example runs from the installed package.
 - Back in the core repository, move the submodule pointers and commit:
@@ -62,5 +83,5 @@ Build and test on andriy-pc when the laptop is busy; it has more cores and MATLA
 ## 5. Report
 
 State for each binding: version released, core commit pinned, workflow result, and what was
-verified from the registry. List anything left undone, such as tags not pushed or a workflow
-still running.
+verified from the registry. List anything left undone, such as tags not pushed, a workflow
+still running, or a Yggdrasil or General pull request still open.
