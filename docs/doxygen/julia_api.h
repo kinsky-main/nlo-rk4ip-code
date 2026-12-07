@@ -2,7 +2,7 @@
  * @file julia_api.h
  * @brief Docs-only Julia binding API shim for Doxygen.
  *
- * This header exists purely so Doxygen can render the exported `NLOLib` module
+ * This header exists purely so Doxygen can render the exported `NonlinearOptics` module
  * surface; it is never compiled or installed. The implementation lives in the
  * `NLOLib.jl` repository (`julia/src/`).
  *
@@ -16,7 +16,7 @@
  * "keyword" are Julia keyword arguments, written after `;`.
  *
  * @code{.jl}
- * using NLOLib
+ * using NonlinearOptics
  *
  * result = propagate(
  *     PulseSpec(samples = field0, delta_time = dt),
@@ -56,7 +56,7 @@
 #pragma once
 
 namespace julia {
-namespace NLOLib {
+namespace NonlinearOptics {
 
 /** @brief Placeholder for an arbitrary Julia value. */
 struct Any {};
@@ -416,5 +416,5 @@ void perf_profile_reset();
  */
 PerfProfileSnapshot perf_profile_read();
 
-} // namespace NLOLib
+} // namespace NonlinearOptics
 } // namespace julia

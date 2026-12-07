@@ -116,7 +116,7 @@ release pipeline, and is mounted here as a submodule:
 | --- | --- | --- | --- |
 | Python | `python/` | [nlolib-python](https://github.com/kinsky-main/nlolib-python) | PyPI (`pip install nlolib`) |
 | MATLAB | `matlab/` | [nlolib-matlab](https://github.com/kinsky-main/nlolib-matlab) | File Exchange / GitHub releases (`nlolib.mltbx`) |
-| Julia | `julia/` | [NLOLib.jl](https://github.com/kinsky-main/NLOLib.jl) | General registry (`] add NLOLib`) |
+| Julia | `julia/` | [NLOLib.jl](https://github.com/kinsky-main/NLOLib.jl) | General registry (`] add NonlinearOptics`); the library comes from `nlolib_jll`, built by Yggdrasil |
 
 The three bindings share one public API, each in its own language's idiom:
 one `propagate` entry point, operators written as plain functions, the same
