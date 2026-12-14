@@ -44,13 +44,14 @@ Nothing is published from this repository. Each binding is released from its own
 
 Work inside the submodule; it is its own repository.
 
-1. Set `CORE_REF` to the full SHA of the merged core commit.
+1. If the release includes a core change, set `CORE_REF` to the full SHA of the merged core
+   commit. For a binding-only release leave `CORE_REF` as it is.
 2. Bump the binding's own version: `pyproject.toml`, `VERSION` or `Project.toml`.
 3. Check the README: it must show the current API with one short example that runs as written.
    Run it. Update examples and the user guide in the same change.
 4. Open a pull request and wait for the binding's CI, which tests against the pinned core. Check
-   it with `gh run list --repo kinsky-main/<binding-repo> --limit 5`; do not tag on a red or
-   unfinished run.
+   that pull request's own runs with `gh pr checks <number> --repo kinsky-main/<binding-repo>`;
+   do not tag on a red or unfinished run.
 5. Python and MATLAB: merge, then tag the merge commit with the bare version and push the tag
    (after the user's confirmation). Julia: merging is the release; push no tag.
 
@@ -70,15 +71,19 @@ Build and test on andriy-pc when the laptop is busy; it has more cores and MATLA
 ## 4. After the tag or merge
 
 - Python and MATLAB: watch the release workflow (`release-pypi.yml`, `release-mltbx.yml`) to the
-  end: `gh run watch --repo kinsky-main/<binding-repo>`. Check the publish step actually ran; it
-  has been skipped before while the build steps passed.
+  end. Find the run the tag started with
+  `gh run list --repo kinsky-main/<binding-repo> --branch <tag> --limit 5` and pass its ID to
+  `gh run watch <run-id> --repo kinsky-main/<binding-repo>`. Check the publish step actually
+  ran; it has been skipped before while the build steps passed.
 - Julia: check `Register.yml` on the merge commit, then the pull request Registrator opens on
   `JuliaRegistries/General` (a new package waits three days; any comment without `[noblock]`
   stops the auto-merge). TagBot creates the `v<version>` tag and the GitHub release once it merges.
 - Confirm the new version is visible on the registry and installs in a scratch environment, and
   that one example runs from the installed package.
-- Back in the core repository, move the submodule pointers and commit:
-  `git submodule update --remote python matlab julia`.
+- Back in the core repository, move each released submodule to the exact released commit (the
+  tag for Python and MATLAB, the merge commit for Julia) and commit the pointers:
+  `git -C <submodule> fetch --tags && git -C <submodule> checkout <tag-or-sha>`. Do not use
+  `git submodule update --remote`; it follows the branch and can record an unreleased commit.
 
 ## 5. Report
 
