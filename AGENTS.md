@@ -27,6 +27,15 @@
   (`pyproject.toml`, `VERSION`, `Project.toml`). Release tags are pushed to the
   binding repository, not here.
 
+## Git / Release
+
+Releasing follows the `nlolib-release` skill and `docs/release_manual.md`.
+
+### Git hygiene
+- Push only the branch: `git push origin <branch>`. Never use `--tags` or `--follow-tags` unless explicitly asked. Release tags trigger publish workflows.
+- Release publishing runs on tag push, not on workflow_dispatch: in `release-pypi.yml` and `release-mltbx.yml` a manual dispatch is a dry run (or TestPyPI only). Push the one new tag by name. Julia is the exception: merging the version to `main` releases it, and no tag is pushed by hand.
+- Before finishing, list any unmerged worktree branches and unpushed local commits.
+
 ## Build Notes
 - Top-level build is CMake; root `CMakeLists.txt` adds `src/`, each checked-out binding (`python/`, `matlab/`, `julia/`, or the directory named by `NLOLIB_PYTHON_DIR` / `NLOLIB_MATLAB_DIR` / `NLOLIB_JULIA_DIR`), `tests/`, `benchmarks/`, and `examples/`.
 - Both repo-mutating options now default to `OFF`; pass them explicitly only to
